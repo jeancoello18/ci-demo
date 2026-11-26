@@ -1,0 +1,40 @@
+name: CI
+
+on: [push, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. Clonar repositorio
+        uses: actions/checkout@v6
+
+      - name: Configurar Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: 2. Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: 3. Ejecutar pruebas
+        run: python -m pytest -v
+
+      - name: 4. Construir proyecto
+        run: |
+          python -m py_compile app.py
+          mkdir -p dist
+          python -m zipfile -c dist/app.zip app.py requirements.txt
+          python -m zipfile -l dist/app.zip
+
+      - name: Guardar el resultado de la construcción
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-build
+          path: dist/app.zip
+
+      - name: 5. Simular despliegue
+        run: echo "Despliegue realizado correctamente en ambiente de pruebas"
